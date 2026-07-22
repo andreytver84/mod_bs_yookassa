@@ -12,6 +12,10 @@ $customFields   = (array) $params->get('custom_fields', []);
 $productsList   = (array) $params->get('products_list', []);
 $rulesText      = $params->get('rules_text', '');
 
+// Получаем кастомный заголовок для списка товаров
+$productLabelParam = $params->get('product_field_label', '');
+$productLabel = empty(trim($productLabelParam)) ? Text::_('MOD_BS_YOOKASSA_FORM_PRODUCT_LABEL') : htmlspecialchars($productLabelParam);
+
 HTMLHelper::_('behavior.core');
 ?>
 <div class="mod-bs-yookassa">
@@ -21,7 +25,7 @@ HTMLHelper::_('behavior.core');
 
         <?php if ($enableProducts == 1 && !empty($productsList)): ?>
             <div class="form-group mb-3">
-                <label for="bs_yookassa_product" class="form-label"><?php echo Text::_('MOD_BS_YOOKASSA_FORM_PRODUCT_LABEL'); ?></label>
+                <label for="bs_yookassa_product" class="form-label"><?php echo $productLabel; ?></label>
                 <select name="selected_product" id="bs_yookassa_product" class="form-select" required>
                     <option value="" disabled selected><?php echo Text::_('MOD_BS_YOOKASSA_FORM_SELECT_OPTION'); ?></option>
                     <?php $i = 0; foreach ($productsList as $prod): ?>
