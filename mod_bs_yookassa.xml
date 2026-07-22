@@ -38,18 +38,20 @@
             <fieldset name="fields" label="MOD_BS_YOOKASSA_TAB_FIELDS">
                 <field name="custom_fields" type="subform" label="MOD_BS_YOOKASSA_CUSTOM_FIELDS_LABEL" multiple="true" layout="joomla.form.field.subform.default">
                     <form>
-                        <field name="field_type" type="list" label="MOD_BS_YOOKASSA_FIELD_TYPE_LABEL">
-                            <option value="text">MOD_BS_YOOKASSA_TYPE_TEXT</option>
-                            <option value="email">MOD_BS_YOOKASSA_TYPE_EMAIL</option>
-                            <option value="phone">MOD_BS_YOOKASSA_TYPE_PHONE</option>
-                        </field>
-                        <field name="field_name" type="text" label="MOD_BS_YOOKASSA_FIELD_NAME_LABEL" required="true" />
-                        <field name="field_label" type="text" label="MOD_BS_YOOKASSA_FIELD_TITLE_LABEL" />
-                        <field name="field_placeholder" type="text" label="MOD_BS_YOOKASSA_FIELD_PLACEHOLDER_LABEL" />
-                        <field name="is_required" type="radio" label="MOD_BS_YOOKASSA_FIELD_REQUIRED_LABEL" default="0" layout="joomla.form.field.radio.switcher">
-                            <option value="1">JYES</option>
-                            <option value="0">JNO</option>
-                        </field>
+                        <fieldset name="custom_fields_item">
+                            <field name="field_type" type="list" label="MOD_BS_YOOKASSA_FIELD_TYPE_LABEL">
+                                <option value="text">MOD_BS_YOOKASSA_TYPE_TEXT</option>
+                                <option value="email">MOD_BS_YOOKASSA_TYPE_EMAIL</option>
+                                <option value="phone">MOD_BS_YOOKASSA_TYPE_PHONE</option>
+                            </field>
+                            <field name="field_name" type="text" label="MOD_BS_YOOKASSA_FIELD_NAME_LABEL" required="true" />
+                            <field name="field_label" type="text" label="MOD_BS_YOOKASSA_FIELD_TITLE_LABEL" />
+                            <field name="field_placeholder" type="text" label="MOD_BS_YOOKASSA_FIELD_PLACEHOLDER_LABEL" />
+                            <field name="is_required" type="radio" label="MOD_BS_YOOKASSA_FIELD_REQUIRED_LABEL" default="0" layout="joomla.form.field.radio.switcher">
+                                <option value="1">JYES</option>
+                                <option value="0">JNO</option>
+                            </field>
+                        </fieldset>
                     </form>
                 </field>
             </fieldset>
@@ -61,8 +63,10 @@
                 </field>
                 <field name="products_list" type="subform" label="MOD_BS_YOOKASSA_PRODUCTS_LIST_LABEL" multiple="true" showon="enable_products:1" layout="joomla.form.field.subform.default">
                     <form>
-                        <field name="product_name" type="text" label="MOD_BS_YOOKASSA_PRODUCT_NAME_LABEL" required="true" />
-                        <field name="product_price" type="number" label="MOD_BS_YOOKASSA_PRODUCT_PRICE_LABEL" required="true" />
+                        <fieldset name="product_item">
+                            <field name="product_name" type="text" label="MOD_BS_YOOKASSA_PRODUCT_NAME_LABEL" required="true" />
+                            <field name="product_price" type="number" label="MOD_BS_YOOKASSA_PRODUCT_PRICE_LABEL" required="true" />
+                        </fieldset>
                     </form>
                 </field>
             </fieldset>
