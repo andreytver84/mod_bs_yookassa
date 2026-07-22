@@ -1,46 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="module" client="site" method="upgrade">
-    <name>YooKassa BS Payment Module</name>
-    <author>Bestsite studio</author>
+    <name>MOD_BS_YOOKASSA_NAME</name>
+    <author>Andrey</author>
     <creationDate>July 2026</creationDate>
     <copyright>Copyright (C) 2026</copyright>
     <license>GNU General Public License version 2 or later</license>
     <version>1.0.0</version>
-    <description>Модуль интеграции с ЮKassa для Joomla 5 с поддержкой товаров и динамических полей.</description>
+    <description>MOD_BS_YOOKASSA_XML_DESCRIPTION</description>
 
     <files>
         <filename module="mod_bs_yookassa">mod_bs_yookassa.php</filename>
         <folder>tmpl</folder>
+        <folder>assets</folder>
     </files>
+
+    <languages folder="language">
+        <language tag="ru-RU">ru-RU/ru-RU.mod_bs_yookassa.ini</language>
+        <language tag="ru-RU">ru-RU/ru-RU.mod_bs_yookassa.sys.ini</language>
+    </languages>
 
     <config>
         <fields name="params">
-            <fieldset name="basic" label="Настройки ЮKassa">
-                <field name="shop_id" type="text" label="Идентификатор магазина (shopId)" required="true" description="Узнать идентификатор можно в личном кабинете ЮKassa." />
-                <field name="secret_key" type="password" label="Секретный ключ" required="true" description="Секретный ключ из раздела Интеграция — Ключи API." />
+            <fieldset name="basic" label="MOD_BS_YOOKASSA_TAB_BASIC">
+                <field name="shop_id" type="text" label="MOD_BS_YOOKASSA_SHOP_ID_LABEL" description="MOD_BS_YOOKASSA_SHOP_ID_DESC" required="true" />
+                <field name="secret_key" type="password" label="MOD_BS_YOOKASSA_SECRET_KEY_LABEL" description="MOD_BS_YOOKASSA_SECRET_KEY_DESC" required="true" />
                 
-                <field name="default_purpose" type="text" label="Назначение платежа (по умолчанию)" />
-                <field name="show_purpose" type="radio" label="Отображать назначение на сайте" default="0" layout="joomla.form.field.radio.switcher">
+                <field name="default_purpose" type="text" label="MOD_BS_YOOKASSA_DEFAULT_PURPOSE_LABEL" />
+                <field name="show_purpose" type="radio" label="MOD_BS_YOOKASSA_SHOW_PURPOSE_LABEL" default="0" layout="joomla.form.field.radio.switcher">
                     <option value="1">JYES</option>
                     <option value="0">JNO</option>
                 </field>
 
-                <field name="redirect_url" type="url" label="URL редиректа" description="Куда вернуть пользователя после успешной оплаты. Если пусто, вернет на текущую страницу." />
-                <field name="rules_text" type="textarea" label="Правила оплаты / Политика" filter="safehtml" rows="4" description="HTML текст правил и ссылка на политику конфиденциальности." />
+                <field name="redirect_url" type="url" label="MOD_BS_YOOKASSA_REDIRECT_URL_LABEL" description="MOD_BS_YOOKASSA_REDIRECT_URL_DESC" />
+                <field name="rules_text" type="textarea" label="MOD_BS_YOOKASSA_RULES_TEXT_LABEL" description="MOD_BS_YOOKASSA_RULES_TEXT_DESC" filter="safehtml" rows="4" />
             </fieldset>
 
-            <fieldset name="fields" label="Дополнительные поля">
-                <field name="custom_fields" type="subform" label="Поля формы" multiple="true" layout="joomla.form.field.subform.default">
+            <fieldset name="fields" label="MOD_BS_YOOKASSA_TAB_FIELDS">
+                <field name="custom_fields" type="subform" label="MOD_BS_YOOKASSA_CUSTOM_FIELDS_LABEL" multiple="true" layout="joomla.form.field.subform.default">
                     <form>
-                        <field name="field_type" type="list" label="Тип поля">
-                            <option value="text">Текст</option>
-                            <option value="email">Email</option>
-                            <option value="phone">Телефон</option>
+                        <field name="field_type" type="list" label="MOD_BS_YOOKASSA_FIELD_TYPE_LABEL">
+                            <option value="text">MOD_BS_YOOKASSA_TYPE_TEXT</option>
+                            <option value="email">MOD_BS_YOOKASSA_TYPE_EMAIL</option>
+                            <option value="phone">MOD_BS_YOOKASSA_TYPE_PHONE</option>
                         </field>
-                        <field name="field_name" type="text" label="Имя поля (латиница, без пробелов)" required="true" />
-                        <field name="field_label" type="text" label="Label (Ярлык)" />
-                        <field name="field_placeholder" type="text" label="Placeholder" />
-                        <field name="is_required" type="radio" label="Обязательное" default="0" layout="joomla.form.field.radio.switcher">
+                        <field name="field_name" type="text" label="MOD_BS_YOOKASSA_FIELD_NAME_LABEL" required="true" />
+                        <field name="field_label" type="text" label="MOD_BS_YOOKASSA_FIELD_TITLE_LABEL" />
+                        <field name="field_placeholder" type="text" label="MOD_BS_YOOKASSA_FIELD_PLACEHOLDER_LABEL" />
+                        <field name="is_required" type="radio" label="MOD_BS_YOOKASSA_FIELD_REQUIRED_LABEL" default="0" layout="joomla.form.field.radio.switcher">
                             <option value="1">JYES</option>
                             <option value="0">JNO</option>
                         </field>
@@ -48,18 +54,22 @@
                 </field>
             </fieldset>
 
-            <fieldset name="products" label="Товары и Услуги">
-                <field name="enable_products" type="radio" label="Добавить Товары/Услуги" default="0" layout="joomla.form.field.radio.switcher">
+            <fieldset name="products" label="MOD_BS_YOOKASSA_TAB_PRODUCTS">
+                <field name="enable_products" type="radio" label="MOD_BS_YOOKASSA_ENABLE_PRODUCTS_LABEL" default="0" layout="joomla.form.field.radio.switcher">
                     <option value="1">JYES</option>
                     <option value="0">JNO</option>
                 </field>
-                <field name="products_list" type="subform" label="Список товаров" multiple="true" showon="enable_products:1" layout="joomla.form.field.subform.default">
+                <field name="products_list" type="subform" label="MOD_BS_YOOKASSA_PRODUCTS_LIST_LABEL" multiple="true" showon="enable_products:1" layout="joomla.form.field.subform.default">
                     <form>
-                        <field name="product_name" type="text" label="Название товара/услуги" required="true" />
-                        <field name="product_price" type="number" label="Цена (RUB)" required="true" />
+                        <field name="product_name" type="text" label="MOD_BS_YOOKASSA_PRODUCT_NAME_LABEL" required="true" />
+                        <field name="product_price" type="number" label="MOD_BS_YOOKASSA_PRODUCT_PRICE_LABEL" required="true" />
                     </form>
                 </field>
             </fieldset>
         </fields>
     </config>
+
+    <updateservers>
+        <server type="extension" priority="1" name="BS Yookassa Update Server">https://raw.githubusercontent.com/andreytver84/mod_bs_yookassa/main/update.xml</server>
+    </updateservers>
 </extension>

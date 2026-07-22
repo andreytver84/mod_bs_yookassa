@@ -3,58 +3,59 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Helper\ModuleHelper;
+use Joomla\CMS\Session\Session;
 
 $app = Factory::getApplication();
+$wa  = $app->getDocument()->getWebAssetManager();
+
+// Подключаем стили и скрипты модуля
+$wa->registerAndUseStyle('mod_bs_yookassa.css', 'modules/mod_bs_yookassa/assets/css/style.css');
+$wa->registerAndUseScript('mod_bs_yookassa.js', 'modules/mod_bs_yookassa/assets/js/script.js', [], ['defer' => true]);
+
 $input = $app->getInput();
 $currentUrl = Uri::getInstance()->toString();
 
 // Обработка отправки формы
 if ($input->get('yookassa_submit', 0, 'int') === 1) {
-    // Проверка CSRF токена
-    if (!\Joomla\CMS\Session\Session::checkToken()) {
-        $app->enqueueMessage('Неверный токен безопасности', 'error');
+    if (!Session::checkToken()) {
+        $app->enqueueMessage(Text::_('MOD_BS_YOOKASSA_ERROR_INVALID_TOKEN'), 'error');
         $app->redirect($currentUrl);
     }
 
-    $shopId = $params->get('shop_id');
+    $shopId    = $params->get('shop_id');
     $secretKey = $params->get('secret_key');
     
-    // Получаем сумму и назначение
     $amountValue = (float) $input->get('amount', 0, 'float');
-    $purpose = $input->getString('purpose', $params->get('default_purpose', 'Оплата на сайте'));
+    $purpose     = $input->getString('purpose', $params->get('default_purpose', Text::_('MOD_BS_YOOKASSA_DEFAULT_PURPOSE_FALLBACK')));
     
-    // Обработка товаров, если они включены
     if ($params->get('enable_products', 0) == 1) {
         $selectedProductIndex = $input->get('selected_product', -1, 'int');
         $products = (array) $params->get('products_list', []);
         
-        // Массив объектов из subform имеет ключи вида 'row0', 'row1'...
         $productKeys = array_keys($products);
         if (isset($productKeys[$selectedProductIndex])) {
             $prod = $products[$productKeys[$selectedProductIndex]];
             $amountValue = (float) $prod->product_price;
             
-            // Если назначение пустое, формируем динамически
             if (empty(trim($input->getString('purpose', '')))) {
-                $purpose = 'Оплата за ' . $prod->product_name;
+                $purpose = Text::sprintf('MOD_BS_YOOKASSA_PAYMENT_FOR_PRODUCT', $prod->product_name);
             }
         }
     }
 
     if ($amountValue <= 0) {
-        $app->enqueueMessage('Сумма платежа должна быть больше нуля.', 'warning');
+        $app->enqueueMessage(Text::_('MOD_BS_YOOKASSA_ERROR_ZERO_AMOUNT'), 'warning');
         $app->redirect($currentUrl);
     }
 
-    // URL для возврата пользователя
     $redirectUrl = $params->get('redirect_url', $currentUrl);
     if (empty(trim($redirectUrl))) {
         $redirectUrl = $currentUrl;
     }
 
-    // Подготовка данных для API ЮKassa
-    $idempotenceKey = uniqid('yoo_', true);
+    $idempotenceKey = uniqid('bs_yoo_', true);
     
     $payload = json_encode([
         'amount' => [
@@ -69,7 +70,6 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
         'description' => mb_substr($purpose, 0, 128)
     ]);
 
-    // Отправка запроса по API ЮKassa
     $ch = curl_init('https://api.yookassa.ru/v3/payments');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
@@ -87,15 +87,12 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
     $responseData = json_decode($response, true);
 
     if ($httpCode === 200 && isset($responseData['confirmation']['confirmation_url'])) {
-        // Успешное создание платежа, редирект на оплату
         $app->redirect($responseData['confirmation']['confirmation_url']);
     } else {
-        // Обработка ошибки
-        $errorMsg = isset($responseData['description']) ? $responseData['description'] : 'Ошибка соединения с платежным шлюзом.';
-        $app->enqueueMessage('Ошибка платежа: ' . $errorMsg, 'error');
+        $errorMsg = isset($responseData['description']) ? $responseData['description'] : Text::_('MOD_BS_YOOKASSA_ERROR_GATEWAY');
+        $app->enqueueMessage(Text::sprintf('MOD_BS_YOOKASSA_ERROR_PAYMENT', $errorMsg), 'error');
         $app->redirect($currentUrl);
     }
 }
 
-// Подключение шаблона
 require ModuleHelper::getLayoutPath('mod_bs_yookassa', $params->get('layout', 'default'));

@@ -1,0 +1,19 @@
+.mod-bs-yookassa {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 20px;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.mod-bs-yookassa .form-label {
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+.mod-bs-yookassa .bs-yookassa-rules {
+    color: #6c757d;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
