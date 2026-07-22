@@ -7,6 +7,7 @@ use Joomla\CMS\Language\Text;
 $defaultPurpose = $params->get('default_purpose', '');
 $showPurpose    = $params->get('show_purpose', 0);
 $enableProducts = $params->get('enable_products', 0);
+$sendReceipt    = $params->get('send_receipt', 0);
 $customFields   = (array) $params->get('custom_fields', []);
 $productsList   = (array) $params->get('products_list', []);
 $rulesText      = $params->get('rules_text', '');
@@ -39,6 +40,13 @@ HTMLHelper::_('behavior.core');
             </div>
         <?php else: ?>
             <input type="hidden" name="purpose" id="bs_yookassa_purpose" value="<?php echo htmlspecialchars($defaultPurpose); ?>">
+        <?php endif; ?>
+
+        <?php if ($sendReceipt == 1): ?>
+            <div class="form-group mb-3">
+                <label for="bs_yookassa_email" class="form-label"><?php echo Text::_('MOD_BS_YOOKASSA_FORM_EMAIL_LABEL'); ?> <span class="text-danger">*</span></label>
+                <input type="email" name="customer_email" id="bs_yookassa_email" class="form-control" required placeholder="example@mail.ru">
+            </div>
         <?php endif; ?>
 
         <div class="form-group mb-3">

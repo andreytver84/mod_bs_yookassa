@@ -5,7 +5,7 @@
     <creationDate>July 2026</creationDate>
     <copyright>Copyright (C) 2026</copyright>
     <license>GNU General Public License version 2 or later</license>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <description>MOD_BS_YOOKASSA_XML_DESCRIPTION</description>
 
     <files>
@@ -33,25 +33,37 @@
 
                 <field name="redirect_url" type="url" label="MOD_BS_YOOKASSA_REDIRECT_URL_LABEL" description="MOD_BS_YOOKASSA_REDIRECT_URL_DESC" />
                 <field name="rules_text" type="textarea" label="MOD_BS_YOOKASSA_RULES_TEXT_LABEL" description="MOD_BS_YOOKASSA_RULES_TEXT_DESC" filter="safehtml" rows="4" />
+
+                <!-- Настройки для чеков (54-ФЗ) -->
+                <field name="send_receipt" type="radio" label="MOD_BS_YOOKASSA_SEND_RECEIPT_LABEL" default="0" layout="joomla.form.field.radio.switcher">
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+                <field name="vat_code" type="list" label="MOD_BS_YOOKASSA_VAT_CODE_LABEL" showon="send_receipt:1">
+                    <option value="1">Без НДС</option>
+                    <option value="2">НДС по ставке 0%</option>
+                    <option value="3">НДС чека по ставке 10%</option>
+                    <option value="4">НДС чека по ставке 20%</option>
+                    <option value="5">НДС чека по расчетной ставке 10/110</option>
+                    <option value="6">НДС чека по расчетной ставке 20/120</option>
+                </field>
             </fieldset>
 
             <fieldset name="fields" label="MOD_BS_YOOKASSA_TAB_FIELDS">
-                <field name="custom_fields" type="subform" label="MOD_BS_YOOKASSA_CUSTOM_FIELDS_LABEL" multiple="true" layout="joomla.form.field.subform.default">
+                <field name="custom_fields" type="subform" label="MOD_BS_YOOKASSA_CUSTOM_FIELDS_LABEL" multiple="true" buttons="add,remove,move">
                     <form>
-                        <fieldset name="custom_fields_item">
-                            <field name="field_type" type="list" label="MOD_BS_YOOKASSA_FIELD_TYPE_LABEL">
-                                <option value="text">MOD_BS_YOOKASSA_TYPE_TEXT</option>
-                                <option value="email">MOD_BS_YOOKASSA_TYPE_EMAIL</option>
-                                <option value="phone">MOD_BS_YOOKASSA_TYPE_PHONE</option>
-                            </field>
-                            <field name="field_name" type="text" label="MOD_BS_YOOKASSA_FIELD_NAME_LABEL" required="true" />
-                            <field name="field_label" type="text" label="MOD_BS_YOOKASSA_FIELD_TITLE_LABEL" />
-                            <field name="field_placeholder" type="text" label="MOD_BS_YOOKASSA_FIELD_PLACEHOLDER_LABEL" />
-                            <field name="is_required" type="radio" label="MOD_BS_YOOKASSA_FIELD_REQUIRED_LABEL" default="0" layout="joomla.form.field.radio.switcher">
-                                <option value="1">JYES</option>
-                                <option value="0">JNO</option>
-                            </field>
-                        </fieldset>
+                        <field name="field_type" type="list" label="MOD_BS_YOOKASSA_FIELD_TYPE_LABEL">
+                            <option value="text">MOD_BS_YOOKASSA_TYPE_TEXT</option>
+                            <option value="email">MOD_BS_YOOKASSA_TYPE_EMAIL</option>
+                            <option value="phone">MOD_BS_YOOKASSA_TYPE_PHONE</option>
+                        </field>
+                        <field name="field_name" type="text" label="MOD_BS_YOOKASSA_FIELD_NAME_LABEL" required="true" />
+                        <field name="field_label" type="text" label="MOD_BS_YOOKASSA_FIELD_TITLE_LABEL" />
+                        <field name="field_placeholder" type="text" label="MOD_BS_YOOKASSA_FIELD_PLACEHOLDER_LABEL" />
+                        <field name="is_required" type="radio" label="MOD_BS_YOOKASSA_FIELD_REQUIRED_LABEL" default="0" layout="joomla.form.field.radio.switcher">
+                            <option value="1">JYES</option>
+                            <option value="0">JNO</option>
+                        </field>
                     </form>
                 </field>
             </fieldset>
@@ -61,12 +73,10 @@
                     <option value="1">JYES</option>
                     <option value="0">JNO</option>
                 </field>
-                <field name="products_list" type="subform" label="MOD_BS_YOOKASSA_PRODUCTS_LIST_LABEL" multiple="true" showon="enable_products:1" layout="joomla.form.field.subform.default">
+                <field name="products_list" type="subform" label="MOD_BS_YOOKASSA_PRODUCTS_LIST_LABEL" multiple="true" showon="enable_products:1" buttons="add,remove,move">
                     <form>
-                        <fieldset name="product_item">
-                            <field name="product_name" type="text" label="MOD_BS_YOOKASSA_PRODUCT_NAME_LABEL" required="true" />
-                            <field name="product_price" type="number" label="MOD_BS_YOOKASSA_PRODUCT_PRICE_LABEL" required="true" />
-                        </fieldset>
+                        <field name="product_name" type="text" label="MOD_BS_YOOKASSA_PRODUCT_NAME_LABEL" required="true" />
+                        <field name="product_price" type="number" label="MOD_BS_YOOKASSA_PRODUCT_PRICE_LABEL" required="true" />
                     </form>
                 </field>
             </fieldset>

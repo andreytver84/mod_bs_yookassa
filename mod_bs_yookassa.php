@@ -10,14 +10,12 @@ use Joomla\CMS\Session\Session;
 $app = Factory::getApplication();
 $wa  = $app->getDocument()->getWebAssetManager();
 
-// Подключаем стили и скрипты модуля
 $wa->registerAndUseStyle('mod_bs_yookassa.css', 'modules/mod_bs_yookassa/assets/css/style.css');
 $wa->registerAndUseScript('mod_bs_yookassa.js', 'modules/mod_bs_yookassa/assets/js/script.js', [], ['defer' => true]);
 
 $input = $app->getInput();
 $currentUrl = Uri::getInstance()->toString();
 
-// Обработка отправки формы
 if ($input->get('yookassa_submit', 0, 'int') === 1) {
     if (!Session::checkToken()) {
         $app->enqueueMessage(Text::_('MOD_BS_YOOKASSA_ERROR_INVALID_TOKEN'), 'error');
@@ -57,7 +55,7 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
 
     $idempotenceKey = uniqid('bs_yoo_', true);
     
-    $payload = json_encode([
+    $payload = [
         'amount' => [
             'value' => number_format($amountValue, 2, '.', ''),
             'currency' => 'RUB'
@@ -68,12 +66,45 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
             'return_url' => $redirectUrl
         ],
         'description' => mb_substr($purpose, 0, 128)
-    ]);
+    ];
+
+    // Формирование чека по 54-ФЗ
+    if ($params->get('send_receipt', 0) == 1) {
+        $customerEmail = $input->getString('customer_email', '');
+        
+        if (empty($customerEmail)) {
+            $app->enqueueMessage(Text::_('MOD_BS_YOOKASSA_ERROR_NO_EMAIL'), 'warning');
+            $app->redirect($currentUrl);
+        }
+
+        $vatCode = (int) $params->get('vat_code', 1);
+
+        $payload['receipt'] = [
+            'customer' => [
+                'email' => $customerEmail
+            ],
+            'items' => [
+                [
+                    'description' => mb_substr($purpose, 0, 128),
+                    'quantity' => '1.000',
+                    'amount' => [
+                        'value' => number_format($amountValue, 2, '.', ''),
+                        'currency' => 'RUB'
+                    ],
+                    'vat_code' => $vatCode,
+                    'payment_mode' => 'full_prepayment',
+                    'payment_subject' => 'commodity'
+                ]
+            ]
+        ];
+    }
+
+    $payloadJson = json_encode($payload);
 
     $ch = curl_init('https://api.yookassa.ru/v3/payments');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $payloadJson);
     curl_setopt($ch, CURLOPT_USERPWD, $shopId . ':' . $secretKey);
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
         'Content-Type: application/json',
