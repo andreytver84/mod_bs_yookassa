@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="module" client="site" method="upgrade">
+    <name>YooKassa BS Payment Module</name>
+    <author>Bestsite studio</author>
+    <creationDate>July 2026</creationDate>
+    <copyright>Copyright (C) 2026</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <version>1.0.0</version>
+    <description>Модуль интеграции с ЮKassa для Joomla 5 с поддержкой товаров и динамических полей.</description>
+
+    <files>
+        <filename module="mod_bs_yookassa">mod_bs_yookassa.php</filename>
+        <folder>tmpl</folder>
+    </files>
+
+    <config>
+        <fields name="params">
+            <fieldset name="basic" label="Настройки ЮKassa">
+                <field name="shop_id" type="text" label="Идентификатор магазина (shopId)" required="true" description="Узнать идентификатор можно в личном кабинете ЮKassa." />
+                <field name="secret_key" type="password" label="Секретный ключ" required="true" description="Секретный ключ из раздела Интеграция — Ключи API." />
+                
+                <field name="default_purpose" type="text" label="Назначение платежа (по умолчанию)" />
+                <field name="show_purpose" type="radio" label="Отображать назначение на сайте" default="0" layout="joomla.form.field.radio.switcher">
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field name="redirect_url" type="url" label="URL редиректа" description="Куда вернуть пользователя после успешной оплаты. Если пусто, вернет на текущую страницу." />
+                <field name="rules_text" type="textarea" label="Правила оплаты / Политика" filter="safehtml" rows="4" description="HTML текст правил и ссылка на политику конфиденциальности." />
+            </fieldset>
+
+            <fieldset name="fields" label="Дополнительные поля">
+                <field name="custom_fields" type="subform" label="Поля формы" multiple="true" layout="joomla.form.field.subform.default">
+                    <form>
+                        <field name="field_type" type="list" label="Тип поля">
+                            <option value="text">Текст</option>
+                            <option value="email">Email</option>
+                            <option value="phone">Телефон</option>
+                        </field>
+                        <field name="field_name" type="text" label="Имя поля (латиница, без пробелов)" required="true" />
+                        <field name="field_label" type="text" label="Label (Ярлык)" />
+                        <field name="field_placeholder" type="text" label="Placeholder" />
+                        <field name="is_required" type="radio" label="Обязательное" default="0" layout="joomla.form.field.radio.switcher">
+                            <option value="1">JYES</option>
+                            <option value="0">JNO</option>
+                        </field>
+                    </form>
+                </field>
+            </fieldset>
+
+            <fieldset name="products" label="Товары и Услуги">
+                <field name="enable_products" type="radio" label="Добавить Товары/Услуги" default="0" layout="joomla.form.field.radio.switcher">
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+                <field name="products_list" type="subform" label="Список товаров" multiple="true" showon="enable_products:1" layout="joomla.form.field.subform.default">
+                    <form>
+                        <field name="product_name" type="text" label="Название товара/услуги" required="true" />
+                        <field name="product_price" type="number" label="Цена (RUB)" required="true" />
+                    </form>
+                </field>
+            </fieldset>
+        </fields>
+    </config>
+</extension>
