@@ -12,7 +12,6 @@ $customFields   = (array) $params->get('custom_fields', []);
 $productsList   = (array) $params->get('products_list', []);
 $rulesText      = $params->get('rules_text', '');
 
-// Получаем кастомный заголовок для списка товаров
 $productLabelParam = $params->get('product_field_label', '');
 $productLabel = empty(trim($productLabelParam)) ? Text::_('MOD_BS_YOOKASSA_FORM_PRODUCT_LABEL') : htmlspecialchars($productLabelParam);
 
@@ -48,25 +47,35 @@ HTMLHelper::_('behavior.core');
 
         <?php if ($sendReceipt == 1): ?>
             <div class="form-group mb-3">
-                <label for="bs_yookassa_email" class="form-label"><?php echo Text::_('MOD_BS_YOOKASSA_FORM_EMAIL_LABEL'); ?> <span class="text-danger">*</span></label>
+                <label for="bs_yookassa_email" class="form-label">
+                    <?php echo Text::_('MOD_BS_YOOKASSA_FORM_EMAIL_LABEL'); ?> 
+                    <span class="text-danger">*</span>
+                </label>
                 <input type="email" name="customer_email" id="bs_yookassa_email" class="form-control" required placeholder="example@mail.ru">
             </div>
         <?php endif; ?>
 
         <div class="form-group mb-3">
-            <label for="bs_yookassa_amount" class="form-label"><?php echo Text::_('MOD_BS_YOOKASSA_FORM_AMOUNT_LABEL'); ?></label>
+            <label for="bs_yookassa_amount" class="form-label">
+                <?php echo Text::_('MOD_BS_YOOKASSA_FORM_AMOUNT_LABEL'); ?>
+            </label>
             <input type="number" step="0.01" min="1" name="amount" id="bs_yookassa_amount" class="form-control" required <?php echo ($enableProducts == 1) ? 'readonly' : ''; ?>>
         </div>
 
         <?php foreach ($customFields as $field): ?>
             <?php 
                 if (empty($field->field_name)) continue; 
-                $isRequired = ($field->is_required == 1) ? 'required' : '';
+                $isRequired = ($field->is_required == 1);
                 $type = htmlspecialchars($field->field_type);
             ?>
             <div class="form-group mb-3">
                 <?php if (!empty($field->field_label)): ?>
-                    <label for="bs_yoo_<?php echo htmlspecialchars($field->field_name); ?>" class="form-label"><?php echo htmlspecialchars($field->field_label); ?></label>
+                    <label for="bs_yoo_<?php echo htmlspecialchars($field->field_name); ?>" class="form-label">
+                        <?php echo htmlspecialchars($field->field_label); ?>
+                        <?php if ($isRequired): ?>
+                            <span class="text-danger">*</span>
+                        <?php endif; ?>
+                    </label>
                 <?php endif; ?>
                 
                 <input type="<?php echo $type; ?>" 
@@ -74,7 +83,7 @@ HTMLHelper::_('behavior.core');
                        id="bs_yoo_<?php echo htmlspecialchars($field->field_name); ?>" 
                        class="form-control"
                        placeholder="<?php echo htmlspecialchars($field->field_placeholder ?? ''); ?>"
-                       <?php echo $isRequired; ?>>
+                       <?php echo $isRequired ? 'required' : ''; ?>>
             </div>
         <?php endforeach; ?>
 

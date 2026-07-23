@@ -10,14 +10,12 @@ use Joomla\CMS\Session\Session;
 $app = Factory::getApplication();
 $wa  = $app->getDocument()->getWebAssetManager();
 
-// Подключаем стили и скрипты модуля
 $wa->registerAndUseStyle('mod_bs_yookassa.css', 'modules/mod_bs_yookassa/assets/css/style.css');
 $wa->registerAndUseScript('mod_bs_yookassa.js', 'modules/mod_bs_yookassa/assets/js/script.js', [], ['defer' => true]);
 
 $input = $app->getInput();
 $currentUrl = Uri::getInstance()->toString();
 
-// Обработка отправки формы
 if ($input->get('yookassa_submit', 0, 'int') === 1) {
     if (!Session::checkToken()) {
         $app->enqueueMessage(Text::_('MOD_BS_YOOKASSA_ERROR_INVALID_TOKEN'), 'error');
@@ -30,7 +28,6 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
     $amountValue = (float) $input->get('amount', 0, 'float');
     $purpose     = $input->getString('purpose', $params->get('default_purpose', Text::_('MOD_BS_YOOKASSA_DEFAULT_PURPOSE_FALLBACK')));
     
-    // Обработка выбора товаров/услуг
     if ($params->get('enable_products', 0) == 1) {
         $selectedProductIndex = $input->get('selected_product', -1, 'int');
         $products = (array) $params->get('products_list', []);
@@ -58,7 +55,22 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
 
     $idempotenceKey = uniqid('bs_yoo_', true);
     
-    // Формируем базовый запрос на создание платежа
+    // Сбор дополнительных полей в объект metadata для передачи в ЮKassa
+    $metadata = [];
+    $customFields = (array) $params->get('custom_fields', []);
+    foreach ($customFields as $field) {
+        if (empty($field->field_name)) continue;
+        
+        $fieldName = 'custom_' . $field->field_name;
+        $fieldValue = trim($input->getString($fieldName, ''));
+        
+        if ($fieldValue !== '') {
+            // ЮKassa ограничивает ключи 32 символами, а значения 512 символами
+            $safeKey = mb_substr($field->field_name, 0, 32);
+            $metadata[$safeKey] = mb_substr($fieldValue, 0, 512);
+        }
+    }
+
     $payload = [
         'amount' => [
             'value' => number_format($amountValue, 2, '.', ''),
@@ -72,8 +84,15 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
         'description' => mb_substr($purpose, 0, 128)
     ];
 
-    // Формирование чека по 54-ФЗ
-    if ($params->get('send_receipt', 0) == 1) {
+    // Прикрепляем metadata к запросу, если есть заполненные поля
+    if (!empty($metadata)) {
+        $payload['metadata'] = $metadata;
+    }
+
+    // Жесткая проверка типа для защиты от кэширования старых настроек
+    $sendReceipt = (int) $params->get('send_receipt', 0);
+    
+    if ($sendReceipt === 1) {
         $customerEmail = trim($input->getString('customer_email', ''));
         
         if (empty($customerEmail)) {
@@ -86,7 +105,7 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
         
         $itemDesc = mb_substr(trim($purpose), 0, 128);
         if (empty($itemDesc)) {
-            $itemDesc = 'Оплата услуг на сайте';
+            $itemDesc = 'Оплата на сайте';
         }
 
         $payload['receipt'] = [
@@ -97,7 +116,7 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
             'items' => [
                 [
                     'description' => $itemDesc,
-                    'quantity' => 1,
+                    'quantity' => 1.0,
                     'amount' => [
                         'value' => number_format($amountValue, 2, '.', ''),
                         'currency' => 'RUB'
@@ -112,7 +131,6 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
 
     $payloadJson = json_encode($payload, JSON_UNESCAPED_UNICODE);
 
-    // Отправка запроса в API ЮKassa через cURL
     $ch = curl_init('https://api.yookassa.ru/v3/payments');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
@@ -132,7 +150,6 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
     if ($httpCode === 200 && isset($responseData['confirmation']['confirmation_url'])) {
         $app->redirect($responseData['confirmation']['confirmation_url']);
     } else {
-        // Детальный вывод ошибки на экран
         $errorDesc = isset($responseData['description']) ? $responseData['description'] : 'Неизвестная ошибка API';
         $errorCode = isset($responseData['code']) ? $responseData['code'] : 'unknown_code';
         $errorParam = isset($responseData['parameter']) ? $responseData['parameter'] : 'не указан';
