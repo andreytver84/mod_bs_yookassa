@@ -58,6 +58,7 @@ HTMLHelper::_('behavior.core');
         <div class="form-group mb-3">
             <label for="bs_yookassa_amount" class="form-label">
                 <?php echo Text::_('MOD_BS_YOOKASSA_FORM_AMOUNT_LABEL'); ?>
+                <span class="text-danger">*</span>
             </label>
             <input type="number" step="0.01" min="1" name="amount" id="bs_yookassa_amount" class="form-control" required <?php echo ($enableProducts == 1) ? 'readonly' : ''; ?>>
         </div>
@@ -65,8 +66,15 @@ HTMLHelper::_('behavior.core');
         <?php foreach ($customFields as $field): ?>
             <?php 
                 if (empty($field->field_name)) continue; 
-                $isRequired = ($field->is_required == 1);
+                
+                $isRequired = (isset($field->is_required) && (int) $field->is_required === 1);
                 $type = htmlspecialchars($field->field_type);
+                
+                // Получаем плейсхолдер и добавляем к нему звездочку, если нет лейбла
+                $placeholder = htmlspecialchars($field->field_placeholder ?? '');
+                if ($isRequired && empty($field->field_label) && $placeholder !== '') {
+                    $placeholder .= ' *';
+                }
             ?>
             <div class="form-group mb-3">
                 <?php if (!empty($field->field_label)): ?>
@@ -82,7 +90,7 @@ HTMLHelper::_('behavior.core');
                        name="custom_<?php echo htmlspecialchars($field->field_name); ?>" 
                        id="bs_yoo_<?php echo htmlspecialchars($field->field_name); ?>" 
                        class="form-control"
-                       placeholder="<?php echo htmlspecialchars($field->field_placeholder ?? ''); ?>"
+                       placeholder="<?php echo $placeholder; ?>"
                        <?php echo $isRequired ? 'required' : ''; ?>>
             </div>
         <?php endforeach; ?>

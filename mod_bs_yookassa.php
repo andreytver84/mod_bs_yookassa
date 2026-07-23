@@ -28,7 +28,7 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
     $amountValue = (float) $input->get('amount', 0, 'float');
     $purpose     = $input->getString('purpose', $params->get('default_purpose', Text::_('MOD_BS_YOOKASSA_DEFAULT_PURPOSE_FALLBACK')));
     
-    $productNameForMetadata = ''; // Переменная для сохранения названия выбранного товара
+    $productNameForMetadata = ''; 
 
     if ($params->get('enable_products', 0) == 1) {
         $selectedProductIndex = $input->get('selected_product', -1, 'int');
@@ -38,7 +38,7 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
         if (isset($productKeys[$selectedProductIndex])) {
             $prod = $products[$productKeys[$selectedProductIndex]];
             $amountValue = (float) $prod->product_price;
-            $productNameForMetadata = $prod->product_name; // Сохраняем для передачи в ЮKassa
+            $productNameForMetadata = $prod->product_name; 
             
             if (empty(trim($input->getString('purpose', '')))) {
                 $purpose = Text::sprintf('MOD_BS_YOOKASSA_PAYMENT_FOR_PRODUCT', $prod->product_name);
@@ -58,23 +58,19 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
 
     $idempotenceKey = uniqid('bs_yoo_', true);
     
-    // Переменные для чека и метаданных
     $metadata = [];
     $customerPhone = '';
     $customerFullName = '';
 
-    // Добавляем название товара в метаданные (если товар был выбран)
     if (!empty($productNameForMetadata)) {
         $metadata['Товар/Услуга'] = mb_substr($productNameForMetadata, 0, 512);
     }
 
-    // Сбор дополнительных полей
     $customFields = (array) $params->get('custom_fields', []);
     foreach ($customFields as $field) {
         if (empty($field->field_name)) continue;
         
         $fieldName = 'custom_' . $field->field_name;
-        // Используем 'raw', чтобы избежать жесткой фильтрации Joomla
         $fieldValue = trim(strip_tags($input->get($fieldName, '', 'raw'))); 
         
         if ($fieldValue !== '') {
@@ -83,26 +79,42 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
 
             $fNameLower = strtolower($field->field_name);
 
-            // Обрабатываем телефон для чека
             if ($fNameLower === 'phone' || $field->field_type === 'phone') {
-                // Оставляем только цифры
                 $cleanPhone = preg_replace('/[^0-9]/', '', $fieldValue);
-                // ЮKassa требует формат 79000000000. Если начинается с 8, меняем на 7
                 if (strpos($cleanPhone, '8') === 0 && strlen($cleanPhone) === 11) {
                     $cleanPhone = '7' . substr($cleanPhone, 1);
                 }
-                // Проверяем длину по стандарту ITU-T E.164 (от 4 до 15 цифр)
                 if (strlen($cleanPhone) >= 4 && strlen($cleanPhone) <= 15) {
                     $customerPhone = $cleanPhone;
                 }
             }
 
-            // Обрабатываем имя для чека
             if (in_array($fNameLower, ['name', 'fio', 'fullname', 'имя'])) {
                 $customerFullName = $fieldValue;
             }
         }
     }
+
+    // --- ФОРМИРУЕМ "БОГАТОЕ" ОПИСАНИЕ ДЛЯ КАБИНЕТА ЮKASSA ---
+    $richDescription = trim($purpose);
+    $extraInfo = [];
+    
+    if (!empty($productNameForMetadata) && mb_strpos($richDescription, $productNameForMetadata) === false) {
+        $extraInfo[] = $productNameForMetadata;
+    }
+    if (!empty($customerFullName)) {
+        $extraInfo[] = $customerFullName;
+    }
+    if (!empty($customerPhone)) {
+        $extraInfo[] = $customerPhone;
+    }
+
+    if (!empty($extraInfo)) {
+        $richDescription .= ' | ' . implode(', ', $extraInfo);
+    }
+
+    // Ограничение API ЮKassa - максимум 128 символов
+    $finalDescription = mb_substr($richDescription, 0, 128);
 
     $payload = [
         'amount' => [
@@ -114,7 +126,7 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
             'type' => 'redirect',
             'return_url' => $redirectUrl
         ],
-        'description' => mb_substr($purpose, 0, 128)
+        'description' => $finalDescription
     ];
 
     if (!empty($metadata)) {
@@ -123,7 +135,6 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
 
     $sendReceipt = (int) $params->get('send_receipt', 0);
     
-    // Формирование чека по 54-ФЗ
     if ($sendReceipt === 1) {
         $customerEmail = trim($input->getString('customer_email', ''));
         
@@ -145,18 +156,13 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
 
         $vatCode = (int) $params->get('vat_code', 1);
         $taxSystemCode = (int) $params->get('tax_system_code', 1);
-        
-        $itemDesc = mb_substr(trim($purpose), 0, 128);
-        if (empty($itemDesc)) {
-            $itemDesc = 'Оплата на сайте';
-        }
 
         $payload['receipt'] = [
             'customer' => $customerData,
             'tax_system_code' => $taxSystemCode,
             'items' => [
                 [
-                    'description' => $itemDesc,
+                    'description' => $finalDescription,
                     'quantity' => 1.0,
                     'amount' => [
                         'value' => number_format($amountValue, 2, '.', ''),
