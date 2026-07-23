@@ -10,24 +10,27 @@ use Joomla\CMS\Session\Session;
 $app = Factory::getApplication();
 $wa  = $app->getDocument()->getWebAssetManager();
 
+// Подключаем стили и скрипты модуля
 $wa->registerAndUseStyle('mod_bs_yookassa.css', 'modules/mod_bs_yookassa/assets/css/style.css');
 $wa->registerAndUseScript('mod_bs_yookassa.js', 'modules/mod_bs_yookassa/assets/js/script.js', [], ['defer' => true]);
 
 $input = $app->getInput();
 $currentUrl = Uri::getInstance()->toString();
 
+// Обработка отправки формы
 if ($input->get('yookassa_submit', 0, 'int') === 1) {
     if (!Session::checkToken()) {
         $app->enqueueMessage(Text::_('MOD_BS_YOOKASSA_ERROR_INVALID_TOKEN'), 'error');
         $app->redirect($currentUrl);
     }
 
-    $shopId    = $params->get('shop_id');
-    $secretKey = $params->get('secret_key');
+    $shopId    = trim($params->get('shop_id'));
+    $secretKey = trim($params->get('secret_key'));
     
     $amountValue = (float) $input->get('amount', 0, 'float');
     $purpose     = $input->getString('purpose', $params->get('default_purpose', Text::_('MOD_BS_YOOKASSA_DEFAULT_PURPOSE_FALLBACK')));
     
+    // Обработка выбора товаров/услуг
     if ($params->get('enable_products', 0) == 1) {
         $selectedProductIndex = $input->get('selected_product', -1, 'int');
         $products = (array) $params->get('products_list', []);
@@ -55,6 +58,7 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
 
     $idempotenceKey = uniqid('bs_yoo_', true);
     
+    // Формируем базовый запрос на создание платежа
     $payload = [
         'amount' => [
             'value' => number_format($amountValue, 2, '.', ''),
@@ -70,7 +74,7 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
 
     // Формирование чека по 54-ФЗ
     if ($params->get('send_receipt', 0) == 1) {
-        $customerEmail = $input->getString('customer_email', '');
+        $customerEmail = trim($input->getString('customer_email', ''));
         
         if (empty($customerEmail)) {
             $app->enqueueMessage(Text::_('MOD_BS_YOOKASSA_ERROR_NO_EMAIL'), 'warning');
@@ -78,15 +82,22 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
         }
 
         $vatCode = (int) $params->get('vat_code', 1);
+        $taxSystemCode = (int) $params->get('tax_system_code', 1);
+        
+        $itemDesc = mb_substr(trim($purpose), 0, 128);
+        if (empty($itemDesc)) {
+            $itemDesc = 'Оплата услуг на сайте';
+        }
 
         $payload['receipt'] = [
             'customer' => [
                 'email' => $customerEmail
             ],
+            'tax_system_code' => $taxSystemCode,
             'items' => [
                 [
-                    'description' => mb_substr($purpose, 0, 128),
-                    'quantity' => '1.000',
+                    'description' => $itemDesc,
+                    'quantity' => 1,
                     'amount' => [
                         'value' => number_format($amountValue, 2, '.', ''),
                         'currency' => 'RUB'
@@ -99,8 +110,9 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
         ];
     }
 
-    $payloadJson = json_encode($payload);
+    $payloadJson = json_encode($payload, JSON_UNESCAPED_UNICODE);
 
+    // Отправка запроса в API ЮKassa через cURL
     $ch = curl_init('https://api.yookassa.ru/v3/payments');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
@@ -120,8 +132,15 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
     if ($httpCode === 200 && isset($responseData['confirmation']['confirmation_url'])) {
         $app->redirect($responseData['confirmation']['confirmation_url']);
     } else {
-        $errorMsg = isset($responseData['description']) ? $responseData['description'] : Text::_('MOD_BS_YOOKASSA_ERROR_GATEWAY');
-        $app->enqueueMessage(Text::sprintf('MOD_BS_YOOKASSA_ERROR_PAYMENT', $errorMsg), 'error');
+        // Детальный вывод ошибки на экран
+        $errorDesc = isset($responseData['description']) ? $responseData['description'] : 'Неизвестная ошибка API';
+        $errorCode = isset($responseData['code']) ? $responseData['code'] : 'unknown_code';
+        $errorParam = isset($responseData['parameter']) ? $responseData['parameter'] : 'не указан';
+        
+        $fullErrorMsg = "Код: {$errorCode} | Ошибка: {$errorDesc} | Параметр: {$errorParam}";
+        
+        $app->enqueueMessage("ЮKassa RAW: " . htmlspecialchars($response), 'error');
+        $app->enqueueMessage(Text::sprintf('MOD_BS_YOOKASSA_ERROR_PAYMENT', $fullErrorMsg), 'error');
         $app->redirect($currentUrl);
     }
 }

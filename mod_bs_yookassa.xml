@@ -5,7 +5,7 @@
     <creationDate>July 2026</creationDate>
     <copyright>Copyright (C) 2026</copyright>
     <license>GNU General Public License version 2 or later</license>
-    <version>1.1.1</version>
+    <version>1.1.2</version>
     <description>MOD_BS_YOOKASSA_XML_DESCRIPTION</description>
 
     <files>
@@ -39,6 +39,16 @@
                     <option value="1">JYES</option>
                     <option value="0">JNO</option>
                 </field>
+                
+                <field name="tax_system_code" type="list" label="MOD_BS_YOOKASSA_TAX_SYSTEM_LABEL" default="1">
+                    <option value="1">Общая система налогообложения (ОСН)</option>
+                    <option value="2">УСН (доходы)</option>
+                    <option value="3">УСН (доходы минус расходы)</option>
+                    <option value="4">Единый налог на вмененный доход (ЕНВД)</option>
+                    <option value="5">Единый сельскохозяйственный налог (ЕСХН)</option>
+                    <option value="6">Патентная система налогообложения (ПСН)</option>
+                </field>
+
                 <field name="vat_code" type="list" label="MOD_BS_YOOKASSA_VAT_CODE_LABEL" default="1">
                     <option value="1">Без НДС</option>
                     <option value="2">НДС по ставке 0%</option>
