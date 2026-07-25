@@ -55,14 +55,7 @@ HTMLHelper::_('behavior.core');
             </div>
         <?php endif; ?>
 
-        <div class="form-group mb-3">
-            <label for="bs_yookassa_amount" class="form-label">
-                <?php echo Text::_('MOD_BS_YOOKASSA_FORM_AMOUNT_LABEL'); ?>
-                <span class="text-danger">*</span>
-            </label>
-            <input type="number" step="0.01" min="1" name="amount" id="bs_yookassa_amount" class="form-control" required <?php echo ($enableProducts == 1) ? 'readonly' : ''; ?>>
-        </div>
-
+        <!-- Динамические поля перемещены выше суммы -->
         <?php foreach ($customFields as $field): ?>
             <?php 
                 if (empty($field->field_name)) continue; 
@@ -70,7 +63,6 @@ HTMLHelper::_('behavior.core');
                 $isRequired = (isset($field->is_required) && (int) $field->is_required === 1);
                 $type = htmlspecialchars($field->field_type);
                 
-                // Получаем плейсхолдер и добавляем к нему звездочку, если нет лейбла
                 $placeholder = htmlspecialchars($field->field_placeholder ?? '');
                 if ($isRequired && empty($field->field_label) && $placeholder !== '') {
                     $placeholder .= ' *';
@@ -94,6 +86,15 @@ HTMLHelper::_('behavior.core');
                        <?php echo $isRequired ? 'required' : ''; ?>>
             </div>
         <?php endforeach; ?>
+
+        <!-- Поле "Сумма оплаты" теперь располагается в самом конце -->
+        <div class="form-group mb-3">
+            <label for="bs_yookassa_amount" class="form-label">
+                <?php echo Text::_('MOD_BS_YOOKASSA_FORM_AMOUNT_LABEL'); ?>
+                <span class="text-danger">*</span>
+            </label>
+            <input type="number" step="0.01" min="1" name="amount" id="bs_yookassa_amount" class="form-control" required <?php echo ($enableProducts == 1) ? 'readonly' : ''; ?>>
+        </div>
 
         <?php if (!empty($rulesText)): ?>
             <div class="bs-yookassa-rules mb-3">

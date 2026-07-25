@@ -17,6 +17,7 @@ $input = $app->getInput();
 $currentUrl = Uri::getInstance()->toString();
 
 if ($input->get('yookassa_submit', 0, 'int') === 1) {
+    // Защита от CSRF
     if (!Session::checkToken()) {
         $app->enqueueMessage(Text::_('MOD_BS_YOOKASSA_ERROR_INVALID_TOKEN'), 'error');
         $app->redirect($currentUrl);
@@ -71,7 +72,8 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
         if (empty($field->field_name)) continue;
         
         $fieldName = 'custom_' . $field->field_name;
-        $fieldValue = trim(strip_tags($input->get($fieldName, '', 'raw'))); 
+        // Используем getString для безопасной очистки вместо raw
+        $fieldValue = trim($input->getString($fieldName, '')); 
         
         if ($fieldValue !== '') {
             $safeKey = mb_substr($field->field_name, 0, 32);
@@ -95,7 +97,6 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
         }
     }
 
-    // --- ФОРМИРУЕМ "БОГАТОЕ" ОПИСАНИЕ ДЛЯ КАБИНЕТА ЮKASSA ---
     $richDescription = trim($purpose);
     $extraInfo = [];
     
@@ -113,7 +114,6 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
         $richDescription .= ' | ' . implode(', ', $extraInfo);
     }
 
-    // Ограничение API ЮKassa - максимум 128 символов
     $finalDescription = mb_substr($richDescription, 0, 128);
 
     $payload = [
@@ -137,6 +137,12 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
     
     if ($sendReceipt === 1) {
         $customerEmail = trim($input->getString('customer_email', ''));
+        
+        // Серверная валидация email
+        if (!empty($customerEmail) && !filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
+            $app->enqueueMessage('Указан некорректный формат Email.', 'warning');
+            $app->redirect($currentUrl);
+        }
         
         $customerData = [];
         if (!empty($customerEmail)) {
@@ -181,6 +187,9 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
     $ch = curl_init('https://api.yookassa.ru/v3/payments');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
+    // Строгая проверка SSL
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
     curl_setopt($ch, CURLOPT_POSTFIELDS, $payloadJson);
     curl_setopt($ch, CURLOPT_USERPWD, $shopId . ':' . $secretKey);
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
@@ -203,7 +212,8 @@ if ($input->get('yookassa_submit', 0, 'int') === 1) {
         
         $fullErrorMsg = "Код: {$errorCode} | Ошибка: {$errorDesc} | Параметр: {$errorParam}";
         
-        $app->enqueueMessage("ЮKassa RAW: " . htmlspecialchars($response), 'error');
+        // В продакшене эту строку нужно держать закомментированной!
+        // $app->enqueueMessage("ЮKassa RAW: " . htmlspecialchars($response), 'error');
         $app->enqueueMessage(Text::sprintf('MOD_BS_YOOKASSA_ERROR_PAYMENT', $fullErrorMsg), 'error');
         $app->redirect($currentUrl);
     }

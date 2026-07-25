@@ -2,14 +2,14 @@
 <updates>
     <update>
         <name>Модуль BS Yookassa</name>
-        <description>Обновление модуля BS Yookassa до версии 1.1.2 (Настройка заголовка товаров)</description>
+        <description>Обновление модуля BS Yookassa до версии 1.1.3 (Настройка заголовка товаров)</description>
         <element>mod_bs_yookassa</element>
         <type>module</type>
         <client>site</client>
-        <version>1.1.2</version>
+        <version>1.1.3</version>
         <downloads>
             
-            <downloadurl type="full" format="zip">https://github.com/andreytver84/mod_bs_yookassa/releases/download/v1.1.2/mod_bs_yookassa_v1.1.2.zip</downloadurl>
+            <downloadurl type="full" format="zip">https://github.com/andreytver84/mod_bs_yookassa/releases/download/v1.1.3/mod_bs_yookassa_v1.1.3.zip</downloadurl>
         </downloads>
         <targetplatform name="joomla" version="(5\.[0-9]+)"/>
     </update>
